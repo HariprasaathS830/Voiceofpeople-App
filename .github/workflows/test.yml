@@ -1,0 +1,40 @@
+name: Test Backend
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: |
+          cd otp-backend
+          npm install
+
+      - name: Start server
+        run: |
+          cd otp-backend
+          timeout 10 npm start &
+          sleep 3
+
+      - name: Health check
+        run: |
+          curl -f http://localhost:3000/health || exit 1
+
+      - name: Notify success
+        run: |
+          echo "✅ Backend health check passed!"
