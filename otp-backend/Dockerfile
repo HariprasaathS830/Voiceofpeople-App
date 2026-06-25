@@ -1,20 +1,20 @@
 # Build stage
-FROM node:18-alpine
+FROM python:3.11-slim
 
 # Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+# Copy requirements file
+COPY requirements.txt .
 
 # Install dependencies
-RUN npm install --production
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY . .
 
 # Expose port
-EXPOSE 3000
+EXPOSE 8000
 
 # Start the application
-CMD ["npm", "start"]
+CMD ["python", "main.py"]
