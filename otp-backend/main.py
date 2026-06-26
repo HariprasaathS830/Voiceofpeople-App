@@ -34,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 PORT = int(os.getenv('PORT', 8080))
-NODE_ENV = os.getenv('NODE_ENV', 'development')
 
 # Email configuration
 EMAIL_USER = os.getenv('EMAIL_USER')
@@ -283,7 +282,6 @@ async def lifespan(app: FastAPI):
     logger.info('✅ OTP SERVICE IS RUNNING')
     logger.info('=' * 70)
     logger.info(f'🌐 Local Access:   http://localhost:{PORT}')
-    logger.info(f'🔧 Environment:    {NODE_ENV}')
     logger.info('=' * 70)
     logger.info('📋 SERVICE STATUS:')
     logger.info(f'   📧 Email Service:  {"✅ Configured" if email_transporter else "❌ Not Configured"}')
@@ -461,7 +459,6 @@ async def health_check():
         'status': 'OK',
         'timestamp': datetime.now().isoformat(),
         'service': 'OTP Service',
-        'environment': NODE_ENV,
         'emailConfigured': email_transporter is not None,
         'twilioConfigured': twilio_client is not None,
         'activeOTPs': len(otp_store)
@@ -498,15 +495,6 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     )
 
 
-@app.exception_handler(Exception)
-async def general_exception_handler(request: Request, exc: Exception):
-    """Handle general exceptions"""
-    logger.error(f'❌ Unhandled error: {exc}')
-    detail = exc.__str__() if NODE_ENV == 'development' else 'Internal server error'
-    return JSONResponse(
-        status_code=500,
-        content={'success': False, 'message': detail}
-    )
 
 
 if __name__ == '__main__':
